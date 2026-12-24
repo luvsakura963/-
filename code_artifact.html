@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُيَسِّر | لتبسيط الكلمات والمصطلحات الشرعية واللغوية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FCFBF7',
+                            100: '#F7F4EC',
+                            200: '#EFEADF',
+                        },
+                        emeraldDeep: {
+                            50: '#EEF7F4',
+                            100: '#D5EBE4',
+                            600: '#16634D',
+                            700: '#0F4C3A',
+                            800: '#0A3B2D',
+                            900: '#06261D',
+                        },
+                        goldSoft: {
+                            100: '#FBF3DE',
+                            300: '#E5CA85',
+                            500: '#C59B40',
+                            600: '#A67F2E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FCFBF7;
+            color: #1F2937;
+            font-family: 'Cairo', sans-serif;
+        }
+        .font-tashkeel {
+            font-family: 'Amiri', serif;
+            line-height: 1.9;
+        }
+        /* زخرفة خلفية إسلامية هندسية خفيفة جداً */
+        .hero-pattern {
+            background-color: #0F4C3A;
+            background-image: radial-gradient(rgba(197, 155, 64, 0.16) 1px, transparent 1px),
+                              radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F7F4EC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C59B40;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0F4C3A;
+        }
+        .tab-active {
+            background-color: #0F4C3A;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 76, 58, 0.2);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-goldSoft-100 selection:text-emeraldDeep-900">
+
+    <!-- رسالة تنبيه عائمة (بديل alert) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-emeraldDeep-900 text-white px-5 py-3 rounded-2xl shadow-xl border border-goldSoft-500/40 text-sm font-medium transition-all duration-300">
+        <i data-lucide="info" class="w-4 h-4 text-goldSoft-300"></i>
+        <span id="toast-msg">رسالة تنبيه</span>
+    </div>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emeraldDeep-700 text-goldSoft-300 flex items-center justify-center shadow-sm font-tashkeel text-2xl font-bold">
+                    مُ
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-emeraldDeep-800 leading-none">مُيَسِّر</h1>
+                    <p class="text-[11px] text-gray-500 font-medium mt-0.5">فهم التراث والعلوم الشرعية ببساطة</p>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل بين الأقسام (سطح المكتب) -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-cream-100 p-1.5 rounded-2xl border border-cream-200">
+                <button onclick="switchTab('analyzer')" id="nav-analyzer" class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    المُبسِّط الذكي
+                </button>
+                <button onclick="switchTab('glossary')" id="nav-glossary" class="tab-btn text-emeraldDeep-800 hover:bg-cream-200/70 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    المعجم (18 مصطلح)
+                </button>
+                <button onclick="switchTab('quiz')" id="nav-quiz" class="tab-btn text-emeraldDeep-800 hover:bg-cream-200/70 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    كلمة في السريع
+                </button>
+                <button onclick="switchTab('scholar')" id="nav-scholar" class="tab-btn text-emeraldDeep-800 hover:bg-cream-200/70 px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2">
+                    <i data-lucide="feather" class="w-4 h-4"></i>
+                    شخصية اليوم
+                </button>
+            </nav>
+
+            <!-- عداد النقاط المختصر -->
+            <div class="flex items-center gap-2 bg-goldSoft-100 border border-goldSoft-300/60 px-3 py-1.5 rounded-xl">
+                <i data-lucide="award" class="w-4 h-4 text-goldSoft-600"></i>
+                <span class="text-xs font-bold text-emeraldDeep-900">رصيدك: <span id="header-score">0</span></span>
+            </div>
+        </div>
+
+        <!-- شريط التنقل للموبايل -->
+        <nav class="md:hidden flex items-center justify-around border-t border-cream-200 bg-cream-50 px-2 py-2 overflow-x-auto gap-1">
+            <button onclick="switchTab('analyzer')" id="mob-analyzer" class="mob-tab-btn tab-active px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> المُبسِّط
+            </button>
+            <button onclick="switchTab('glossary')" id="mob-glossary" class="mob-tab-btn text-emeraldDeep-800 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> المعجم
+            </button>
+            <button onclick="switchTab('quiz')" id="mob-quiz" class="mob-tab-btn text-emeraldDeep-800 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> كويز سريع
+            </button>
+            <button onclick="switchTab('scholar')" id="mob-scholar" class="mob-tab-btn text-emeraldDeep-800 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1">
+                <i data-lucide="feather" class="w-3.5 h-3.5"></i> شخصية اليوم
+            </button>
+        </nav>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1. قسم المحلل والمُبسِّط الذكي -->
+        <section id="section-analyzer" class="tab-section space-y-6 animate-fade-in-up">
+            <!-- البانر الترحيبي -->
+            <div class="hero-pattern rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10 max-w-3xl">
+                    <span class="inline-flex items-center gap-1.5 bg-white/10 border border-goldSoft-300/40 text-goldSoft-100 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-goldSoft-300"></i>
+                        مدعوم بالذكاء الاصطناعي لضبط النحو والتشكيل
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug mb-2">
+                        اكتب أي كلمة "مجعلصة" أو آية أو حديث.. <span class="text-goldSoft-300">وهنبسّطهالك!</span>
+                    </h2>
+                    <p class="text-emerald-50/90 text-sm sm:text-base leading-relaxed">
+                        تطبيق <strong>مُيَسِّر</strong> بيفك لك شفرة المصطلحات الصعبة في القرآن والحديث والفقه وأصول الدين، مع التشكيل الكامل والإعراب المبسط ومثال من حياتنا اليومية.
+                    </p>
+                </div>
+                <div class="hidden lg:block absolute -left-8 -bottom-10 text-white/5 font-tashkeel text-[180px] select-none pointer-events-none">
+                    اقْرَأْ
+                </div>
+            </div>
+
+            <!-- بطاقة الإدخال -->
+            <div class="bg-white rounded-3xl border border-cream-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <label for="user-input" class="text-sm font-bold text-emeraldDeep-900 flex items-center gap-2">
+                        <i data-lucide="pen-tool" class="w-4 h-4 text-goldSoft-600"></i>
+                        أدخل الكلمة، الآية، الحديث، أو العبارة الفقهية:
+                    </label>
+                    <select id="category-select" class="bg-cream-100 border border-cream-200 text-emeraldDeep-900 text-sm font-bold rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-emeraldDeep-600 cursor-pointer">
+                        <option value="الكل">التصنيف: الكل</option>
+                        <option value="القرآن الكريم">القرآن الكريم</option>
+                        <option value="الحديث الشريف">الحديث الشريف</option>
+                        <option value="الفقه والشريعة">الفقه والشريعة</option>
+                        <option value="أصول الدين">أصول الدين</option>
+                    </select>
+                </div>
+
+                <textarea id="user-input" rows="3" placeholder="مثال: الاستحسان، أو 'إنما الأعمال بالنيات'، أو 'سد الذرائع'، أو 'وَأَزْلَفْنَا ثَمَّ الْآخَرِينَ'..." class="w-full bg-cream-50 border border-cream-200 rounded-2xl p-4 text-base text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emeraldDeep-600 focus:bg-white transition-all resize-none"></textarea>
+
+                <!-- اقتراحات سريعة -->
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-gray-500">جرّب أمثلة سريعة:</span>
+                    <button onclick="fillExample('الاستحسان', 'الفقه والشريعة')" class="text-xs bg-cream-100 hover:bg-emeraldDeep-50 hover:text-emeraldDeep-700 border border-cream-200 px-3 py-1 rounded-full transition-colors">الاستحسان</button>
+                    <button onclick="fillExample('سد الذرائع', 'الفقه والشريعة')" class="text-xs bg-cream-100 hover:bg-emeraldDeep-50 hover:text-emeraldDeep-700 border border-cream-200 px-3 py-1 rounded-full transition-colors">سد الذرائع</button>
+                    <button onclick="fillExample('الجرح والتعديل', 'الحديث الشريف')" class="text-xs bg-cream-100 hover:bg-emeraldDeep-50 hover:text-emeraldDeep-700 border border-cream-200 px-3 py-1 rounded-full transition-colors">الجرح والتعديل</button>
+                    <button onclick="fillExample('المتشابه والمحكم', 'القرآن الكريم')" class="text-xs bg-cream-100 hover:bg-emeraldDeep-50 hover:text-emeraldDeep-700 border border-cream-200 px-3 py-1 rounded-full transition-colors">المتشابه والمحكم</button>
+                    <button onclick="fillExample('كسب الأشاعرة', 'أصول الدين')" class="text-xs bg-cream-100 hover:bg-emeraldDeep-50 hover:text-emeraldDeep-700 border border-cream-200 px-3 py-1 rounded-full transition-colors">الكسب (أصول الدين)</button>
+                </div>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="analyzeText()" id="analyze-btn" class="w-full sm:w-auto bg-emeraldDeep-700 hover:bg-emeraldDeep-800 active:scale-[0.98] text-white font-bold px-8 py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-base">
+                        <i data-lucide="wand-2" class="w-5 h-5 text-goldSoft-300"></i>
+                        <span>بسّطلي الكلام ده</span>
+                    </button>
+                    <button onclick="clearAnalyzer()" class="text-sm text-gray-500 hover:text-red-600 font-semibold px-3 py-2 rounded-xl transition-colors">
+                        مسح النص
+                    </button>
+                </div>
+            </div>
+
+            <!-- مؤشر التحميل -->
+            <div id="loading-state" class="hidden bg-white rounded-3xl border border-cream-200 p-10 text-center space-y-4">
+                <div class="w-12 h-12 border-4 border-cream-200 border-t-emeraldDeep-700 rounded-full animate-spin mx-auto"></div>
+                <div>
+                    <h3 class="font-bold text-emeraldDeep-900 text-lg">ثواني وهنضبطلك التشكيل والمعنى...</h3>
+                    <p class="text-sm text-gray-500 mt-1">مُيَسِّر بيراجع الضبط النحوي والشرح المبسط بأسلوب سهل جداً</p>
+                </div>
+            </div>
+
+            <!-- نتائج التحليل المنظمة -->
+            <div id="result-container" class="hidden space-y-5 animate-fade-in-up">
+                <!-- البطاقة الرئيسية: النص بالتشكيل -->
+                <div class="bg-emeraldDeep-50 border-2 border-emeraldDeep-700/15 rounded-3xl p-6 relative">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span id="res-category" class="bg-emeraldDeep-700 text-white text-xs font-bold px-3 py-1 rounded-full">الفقه والشريعة</span>
+                        <button onclick="copyResult()" class="text-xs font-bold text-emeraldDeep-800 hover:bg-emeraldDeep-100 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ النتيجة
+                        </button>
+                    </div>
+                    <p class="text-xs font-bold text-emeraldDeep-700/80 mb-1">النص مضبوطاً بالتشكيل الكامل:</p>
+                    <h3 id="res-tashkeel" class="font-tashkeel text-3xl sm:text-4xl font-bold text-emeraldDeep-900 leading-relaxed"></h3>
+                </div>
+
+                <!-- شبكة البطاقات الفرعية -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- المعنى الدقيق -->
+                    <div class="bg-white rounded-3xl border border-cream-200 p-6 shadow-sm">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-goldSoft-100 text-goldSoft-600 flex items-center justify-center">
+                                <i data-lucide="book-marked" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-extrabold text-emeraldDeep-900">المعنى الدقيق (لغةً واصطلاحاً)</h4>
+                        </div>
+                        <p id="res-meaning" class="text-gray-700 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+
+                    <!-- الضبط النحوي -->
+                    <div class="bg-white rounded-3xl border border-cream-200 p-6 shadow-sm">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-emeraldDeep-50 text-emeraldDeep-700 flex items-center justify-center">
+                                <i data-lucide="align-right" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-extrabold text-emeraldDeep-900">الضبط النحوي والإعراب المبسط</h4>
+                        </div>
+                        <p id="res-grammar" class="text-gray-700 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+
+                    <!-- الشرح السهل -->
+                    <div class="bg-white rounded-3xl border border-cream-200 p-6 shadow-sm md:col-span-2 border-r-4 border-r-goldSoft-500">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <div class="w-9 h-9 rounded-xl bg-goldSoft-100 text-goldSoft-600 flex items-center justify-center">
+                                <i data-lucide="smile" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-extrabold text-emeraldDeep-900">الزبدة بالبلدي (شرح سهل جداً)</h4>
+                        </div>
+                        <p id="res-simple" class="text-gray-800 text-base leading-relaxed font-medium"></p>
+
+                        <div class="mt-4 bg-cream-100 rounded-2xl p-4 border border-cream-200 flex items-start gap-3">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-goldSoft-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <span class="text-xs font-extrabold text-emeraldDeep-800 block mb-0.5">مثال من حياتنا اليومية:</span>
+                                <p id="res-example" class="text-sm text-gray-700 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. قسم المعجم والبطاقات الجاهزة -->
+        <section id="section-glossary" class="tab-section hidden space-y-6 animate-fade-in-up">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-emeraldDeep-900">معجم مُيَسِّر للمصطلحات الصعبة</h2>
+                    <p class="text-sm text-gray-600 mt-1">18 مصطلحاً أساسياً في علوم الشريعة والقرآن والحديث، اضغط على أي بطاقة لعرض الشرح الكامل والإعراب.</p>
+                </div>
+                <!-- بحث -->
+                <div class="relative w-full sm:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="glossary-search" oninput="renderGlossary()" placeholder="ابحث عن مصطلح أو معنى..." class="w-full bg-white border border-cream-200 rounded-2xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emeraldDeep-600">
+                </div>
+            </div>
+
+            <!-- فلاتر التصنيف -->
+            <div class="flex flex-wrap gap-2" id="glossary-filters">
+                <button onclick="setGlossaryFilter('الكل')" class="filter-chip bg-emeraldDeep-700 text-white px-4 py-1.5 rounded-full text-xs font-bold transition-all">الكل (18)</button>
+                <button onclick="setGlossaryFilter('الفقه والشريعة')" class="filter-chip bg-white border border-cream-200 text-emeraldDeep-900 hover:bg-cream-100 px-4 py-1.5 rounded-full text-xs font-bold transition-all">الفقه والشريعة</button>
+                <button onclick="setGlossaryFilter('الحديث الشريف')" class="filter-chip bg-white border border-cream-200 text-emeraldDeep-900 hover:bg-cream-100 px-4 py-1.5 rounded-full text-xs font-bold transition-all">الحديث الشريف</button>
+                <button onclick="setGlossaryFilter('القرآن الكريم')" class="filter-chip bg-white border border-cream-200 text-emeraldDeep-900 hover:bg-cream-100 px-4 py-1.5 rounded-full text-xs font-bold transition-all">القرآن الكريم</button>
+                <button onclick="setGlossaryFilter('أصول الدين')" class="filter-chip bg-white border border-cream-200 text-emeraldDeep-900 hover:bg-cream-100 px-4 py-1.5 rounded-full text-xs font-bold transition-all">أصول الدين</button>
+            </div>
+
+            <!-- شبكة البطاقات -->
+            <div id="glossary-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- يتم التوليد بواسطة JavaScript -->
+            </div>
+        </section>
+
+        <!-- 3. قسم "كلمة في السريع" (الكويز التفاعلي) -->
+        <section id="section-quiz" class="tab-section hidden space-y-6 animate-fade-in-up max-w-2xl mx-auto">
+            <div class="text-center space-y-2">
+                <span class="inline-flex items-center gap-1.5 bg-goldSoft-100 text-goldSoft-600 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> تحدي سريع
+                </span>
+                <h2 class="text-2xl font-extrabold text-emeraldDeep-900">كلمة في السريع!</h2>
+                <p class="text-sm text-gray-600">اختبر فهمك للمصطلحات الشرعية واجمع نقاطاً في رصيدك المعرفي.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-cream-200 shadow-sm p-6 sm:p-8 space-y-6">
+                <div class="flex items-center justify-between text-xs font-bold text-gray-500 border-b border-cream-200 pb-3">
+                    <span>السؤال <span id="quiz-q-num">1</span> من <span id="quiz-q-total">5</span></span>
+                    <span class="text-emeraldDeep-700" id="quiz-cat-badge">الفقه والشريعة</span>
+                </div>
+
+                <div class="text-center py-2">
+                    <p class="text-sm text-gray-500 mb-2">ماذا يعني هذا المصطلح؟</p>
+                    <h3 id="quiz-term" class="font-tashkeel text-4xl font-bold text-emeraldDeep-900">الِاسْتِحْسَانُ</h3>
+                </div>
+
+                <div id="quiz-options" class="space-y-3">
+                    <!-- الخيارات -->
+                </div>
+
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+                <div class="flex justify-end pt-2">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-emeraldDeep-700 hover:bg-emeraldDeep-800 text-white font-bold px-6 py-2.5 rounded-xl transition-all flex items-center gap-2">
+                        السؤال التالي <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شاشة نهاية الكويز -->
+            <div id="quiz-summary" class="hidden bg-emeraldDeep-50 border border-emeraldDeep-700/20 rounded-3xl p-8 text-center space-y-4">
+                <div class="w-16 h-16 bg-goldSoft-100 text-goldSoft-600 rounded-2xl flex items-center justify-center mx-auto">
+                    <i data-lucide="trophy" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-2xl font-extrabold text-emeraldDeep-900">أحسنت يا بطل!</h3>
+                <p class="text-gray-700">حصلت على <strong id="quiz-final-score" class="text-emeraldDeep-800 text-lg">0</strong> من 5 إجابات صحيحة.</p>
+                <button onclick="startQuiz()" class="bg-emeraldDeep-700 hover:bg-emeraldDeep-800 text-white font-bold px-6 py-3 rounded-2xl transition-all">
+                    ابدأ تحدياً جديداً
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. قسم شخصية اليوم (أئمة، صحابة، رواة حديث، علماء وفلاسفة) -->
+        <section id="section-scholar" class="tab-section hidden space-y-6 animate-fade-in-up max-w-3xl mx-auto">
+            <div class="text-center space-y-2">
+                <span class="inline-flex items-center gap-1.5 bg-emeraldDeep-50 text-emeraldDeep-700 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <i data-lucide="feather" class="w-3.5 h-3.5"></i> سلسلة مُيَسِّر اليومية
+                </span>
+                <h2 class="text-2xl font-extrabold text-emeraldDeep-900">شخصية اليوم من تراثنا</h2>
+                <p class="text-sm text-gray-600">كل يوم نتعرّف بإيجاز ممتع على إمام، أو صحابي، أو راوي حديث، أو عالم ومفكر.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-cream-200 shadow-sm overflow-hidden">
+                <div class="hero-pattern p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span id="scholar-role" class="bg-goldSoft-500/20 border border-goldSoft-300/50 text-goldSoft-100 text-xs font-bold px-3 py-1 rounded-full inline-block mb-3">إمام وفقيه</span>
+                        <h3 id="scholar-name" class="font-tashkeel text-3xl sm:text-4xl font-bold">الإِمَامُ الشَّافِعِيُّ</h3>
+                        <p id="scholar-era" class="text-emerald-100 text-xs mt-1">150 - 204 هـ</p>
+                    </div>
+                    <button onclick="nextScholar()" class="self-start sm:self-center bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> شخصية أخرى
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-5">
+                    <div>
+                        <h4 class="font-extrabold text-emeraldDeep-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-4 h-4 text-goldSoft-600"></i> من هو ببساطة؟
+                        </h4>
+                        <p id="scholar-bio" class="text-gray-700 leading-relaxed text-sm sm:text-base"></p>
+                    </div>
+
+                    <div class="bg-cream-100 rounded-2xl p-4 border border-cream-200">
+                        <h4 class="font-extrabold text-emeraldDeep-900 mb-1.5 text-sm flex items-center gap-2">
+                            <i data-lucide="star" class="w-4 h-4 text-goldSoft-600"></i> أبرز ما ميّزه:
+                        </h4>
+                        <p id="scholar-contribution" class="text-gray-700 text-sm leading-relaxed"></p>
+                    </div>
+
+                    <div class="border-r-4 border-r-emeraldDeep-700 pr-4 py-1">
+                        <p class="text-xs font-bold text-gray-500 mb-1">مقولة مأثورة أو درس مستفاد:</p>
+                        <p id="scholar-quote" class="font-tashkeel text-2xl text-emeraldDeep-900 font-bold"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة تفاصيل المصطلح (Modal) -->
+    <div id="term-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-cream-200 animate-fade-in-up">
+            <div class="sticky top-0 bg-emeraldDeep-700 text-white p-5 flex items-center justify-between">
+                <div>
+                    <span id="modal-category" class="text-[11px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full text-goldSoft-100"></span>
+                    <h3 id="modal-term" class="font-tashkeel text-3xl font-bold mt-1"></h3>
+                </div>
+                <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <h4 class="text-xs font-extrabold text-emeraldDeep-800 uppercase mb-1 flex items-center gap-1.5">
+                        <i data-lucide="book-marked" class="w-4 h-4 text-goldSoft-600"></i> المعنى الدقيق (لغةً واصطلاحاً)
+                    </h4>
+                    <p id="modal-meaning" class="text-sm text-gray-700 leading-relaxed"></p>
+                </div>
+                <div class="bg-emeraldDeep-50 rounded-2xl p-4 border border-emeraldDeep-700/10">
+                    <h4 class="text-xs font-extrabold text-emeraldDeep-800 mb-1 flex items-center gap-1.5">
+                        <i data-lucide="align-right" class="w-4 h-4 text-emeraldDeep-700"></i> الضبط النحوي والإعراب المبسط
+                    </h4>
+                    <p id="modal-grammar" class="text-sm text-gray-800 leading-relaxed"></p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-extrabold text-emeraldDeep-800 mb-1 flex items-center gap-1.5">
+                        <i data-lucide="smile" class="w-4 h-4 text-goldSoft-600"></i> الشرح بالبلدي (بأسلوب سهل)
+                    </h4>
+                    <p id="modal-simple" class="text-sm text-gray-800 leading-relaxed font-medium"></p>
+                </div>
+                <div class="bg-cream-100 rounded-2xl p-4 border border-cream-200">
+                    <h4 class="text-xs font-extrabold text-emeraldDeep-800 mb-1 flex items-center gap-1.5">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-goldSoft-600"></i> مثال من حياتنا
+                    </h4>
+                    <p id="modal-example" class="text-sm text-gray-700 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer class="border-t border-cream-200 bg-cream-100/60 py-5 text-center text-xs text-gray-500 mt-10">
+        <p><strong>مُيَسِّر</strong> — مبادرة لتقريب وفهم اللغة العربية والعلوم الشرعية بأسلوب سهل وميسّر ✨</p>
+    </footer>
+
+    <script>
+        // ============================
+        // 1. قاعدة البيانات المدمجة (18 مصطلحاً)
+        // ============================
+        const glossaryData = [
+            {
+                term: "الِاسْتِحْسَانُ",
+                plain: "الاستحسان",
+                category: "الفقه والشريعة",
+                short: "العدول عن قياس ظاهري لقياس أدق أو لدليل أقوى رفعاً للحرج.",
+                meaning: "لغةً: عدّ الشيء حسناً. اصطلاحاً: أن يترك الفقيه قاعدة عامة أو قياساً ظاهراً ويأخذ بحكم استثنائي أنسب للناس، بناءً على دليل شرعي أقوى أو رفعاً للمشقة.",
+                grammar: "مصدر سداسي على وزن (الاسْتِفْعَال) من الفعل (استحسنَ)، منصوب إن وقع مفعولاً به ومرفوع بالضمة إن وقع مبتدأ.",
+                simple: "زي ما يكون في قانون عام، بس في حالة معينة لو طبقنا القانون حرفياً هيحصل ظلم أو صعوبة، فالفقيه بياخد بالحل الاستثنائي الأرحم والأصح بالدليل.",
+                example: "عقد (السَّلَم) يعني تدفع فلوس سلعة لسه متصنعتش.. الأصل إن بيع المعدوم ممنوع، بس استُثني استحساناً عشان نسهل على المزارعين والتجار."
+            },
+            {
+                term: "سَدُّ الذَّرَائِعِ",
+                plain: "سد الذرائع",
+                category: "الفقه والشريعة",
+                short: "منع الوسيلة المباحة إذا كانت تؤدي غالباً إلى مفسدة أو محرّم.",
+                meaning: "الذرائع جمع (ذريعة) وهي الوسيلة. ومعناه منع الأفعال التي ظاهرها مباح لكنها في الغالب بتوصل لضرر أو حرام.",
+                grammar: "مركب إضافي: (سَدُّ) مبتدأ مرفوع بالضمة، و(الذَّرَائِعِ) مضاف إليه مجرور بالكسرة (صيغة منتهى الجموع لكنها معرفة بأل فتُجر بالكسرة).",
+                simple: "يعني 'اقفل الباب اللي يجيلك منه الريح'. حاجة ممكن تكون عادية، بس لو سبتها هتجر لمصيبة كبيرة، فنمنعها من الأول.",
+                example: "منع بيع العنب لشخص معروف إنه هيعمله خمرة، أو قفل شوارع معينة وقت الزحام منعاً للحوادث."
+            },
+            {
+                term: "الِاسْتِصْحَابُ",
+                plain: "الاستصحاب",
+                category: "الفقه والشريعة",
+                short: "بقاء الحكم على ما كان عليه حتى يظهر دليل يغيره.",
+                meaning: "لغةً: الملازمة والمرافقة. اصطلاحاً: الحكم بثبوت أمر في الحاضر لأنه كان ثابتاً في الماضي، ما لم يأتِ دليل جديد يغير هذا الوضع.",
+                grammar: "مصدر سداسي من (استصحب)، همزته همزة وصل، يُضبط آخره حسب موقعه في الجملة.",
+                simple: "اللي نعرفه ونمتأكدين منه يفضل زي ما هو، لحد ما يظهر دليل جديد قاطع يغيّره. الشك لوحده مبيغيرش اليقين.",
+                example: "لو إنت متأكد إنك اتوضيت وبعدين شكيت 'هو أنا نقضت وضوئي ولا لأ؟'.. بتستصحب الأصل إنك لسه على وضوئك."
+            },
+            {
+                term: "الجَرْحُ وَالتَّعْدِيلُ",
+                plain: "الجرح والتعديل",
+                category: "الحديث الشريف",
+                short: "علم فحص رواة الحديث لمعرفة مدى صدقهم ودقة حفظهم.",
+                meaning: "الجرح: الطعن في الراوي بما يُضعف روايته (زي النسيان أو الكذب). التعديل: توثيق الراوي والشهادة بصدقه وأمانته وضبطه.",
+                grammar: "معطوف ومعطوف عليه: (الجَرْحُ) بفتح الجيم وإسكان الراء (إصابة/نقد)، و(التَّعْدِيلُ) مصدر رباعي من (عَدَّلَ).",
+                simple: "ده زي 'قسم التحريات' في علم الحديث، عشان نعرف مين الراوي اللي كلامه موثوق وناخد منه، ومين اللي بيغلط أو بينسى فنحذر من روايته.",
+                example: "لما تسمع إن راوي معين 'ثِقَةٌ ضَابِطٌ' فده تعديل، ولما يقولوا 'سَيِّءُ الحِفْظِ' فده جرح."
+            },
+            {
+                term: "التَّوَاتُرُ",
+                plain: "التواتر",
+                category: "الحديث الشريف",
+                short: "نقل خبر عبر جمع غفير يستحيل اتفاقهم على الكذب.",
+                meaning: "لغةً: التتابع. اصطلاحاً: حديث أو خبر رواه عدد كبير جداً من الناس في كل طبقة، بحيث يستحيل عقلاً إنهم يتفقوا على اختراعه أو الكذب فيه.",
+                grammar: "مصدر خماسي من الفعل (تَوَاتَرَ)، على وزن (التَّفَاعُل) بضم ما قبل الآخر.",
+                simple: "زي خبر مهم كل القنوات والناس في كل مكان شافوه ونقلوه بنفس المعنى، مستحيل تكون دي كذبة متفق عليها!",
+                example: "عدد ركعات الصلاة الخمسة ونقل القرآن الكريم إلينا كلها أخبار متواترة قطعية الثبوت."
+            },
+            {
+                term: "النَّسْخُ",
+                plain: "النسخ",
+                category: "القرآن الكريم",
+                short: "رفع حكم شرعي سابق بدليل شرعي لاحق متأخر عنه.",
+                meaning: "لغةً: الإزالة أو النقل. اصطلاحاً: إلغاء العمل بحكم شرعي قديم واستبداله بحكم شرعي جديد نزل بعده لحكمة إلهية وتدرج في التشريع.",
+                grammar: "مصدر ثلاثي من (نَسَخَ)، ساكن السين، ومعناه في السياق الشرعي الرفع والإزالة.",
+                simple: "تدرج في التشريع زي ما المدرس بيدي قاعدة مبدئية في أول الترم وبعدين يبدلها بقاعدة أعم وأدق لما الطلبة تتأسس.",
+                example: "تحويل القبلة من بيت المقدس إلى الكعبة المشرفة؛ فحكم التوجه للمسجد الأقصى نُسخ وحل محله المسجد الحرام."
+            },
+            {
+                term: "القِيَاسُ",
+                plain: "القياس",
+                category: "الفقه والشريعة",
+                short: "إلحاق مسألة جديدة لا نص فيها بمسألة قديمة لاشتراكهما في العلة.",
+                meaning: "ردّ فرع (مسألة جديدة) إلى أصل (مسألة ورد فيها نص) في الحكم، لأن السبب (العلّة) موجود في الاتنين.",
+                grammar: "مصدر ثلاثي من (قَاسَ يَقِيسُ)، مكسور القاف.",
+                simple: "لو في حاجة جديدة مكانش ليها اسم زمان، بنشوف أقرب حاجة ليها نص شرعي وبتشترك معاها في نفس السبب، ونديها نفس الحكم.",
+                example: "تحريم المخدرات قياساً على تحريم الخمر؛ لأن العلة واحدة وهي إسكار العقل وتغييب الوعي."
+            },
+            {
+                term: "المَصَالِحُ المُرْسَلَةُ",
+                plain: "المصالح المرسلة",
+                category: "الفقه والشريعة",
+                short: "كل مصلحة عامة للناس لم يرد في الشرع نص بتأكيدها أو إلغائها.",
+                meaning: "المصالح التي تتوافق مع مقاصد الشريعة في حفظ النفس والمال والعقل، لكن لم يأتِ نص خاص يأمر بها أو ينهى عنها.",
+                grammar: "نعت ومنعوت: (المَصَالِحُ) جمع مصلحة، و(المُرْسَلَةُ) اسم مفعول أي المُطلقة غير المقيّدة بنص.",
+                simple: "حاجات مفيدة جداً للمجتمع مفيش نص قال 'اعملوها' ولا نص قال 'متعملوهاش'، بس روح الدين وهدفه يشجعها.",
+                example: "جمع القرآن في مصحف واحد، وتوثيق عقود الزواج رسمياً في المحكمة، وإشارات المرور."
+            },
+            {
+                term: "العُرْفُ",
+                plain: "العرف",
+                category: "الفقه والشريعة",
+                short: "ما اعتاد عليه الناس واستقر في تعاملاتهم بشرط ألا يخالف الشرع.",
+                meaning: "لغةً: المعروف. اصطلاحاً: العادات والتقاليد الجارية بين الناس في أقوالهم وأفعالهم، وبيكون له اعتبار قانوني وفقهي لو مفيش فيه مخالفة شرعية.",
+                grammar: "اسم بضم العين وسكون الراء، وجمعه (أَعْرَاف).",
+                simple: "الحاجات اللي الناس متعودة عليها ومرتاحة ليها في التعامل اليومي، طالما مش حرام، الفقه بيحترمها وبيمشي بيها.",
+                example: "تحديد قيمة المهر والمؤخر أو تجهيز البيت في كل بلد حسب عادة أهلها."
+            },
+            {
+                term: "الإِجْمَاعُ",
+                plain: "الإجماع",
+                category: "الفقه والشريعة",
+                short: "اتفاق مجتهدي الأمة في عصر واحد على حكم شرعي معين.",
+                meaning: "اتفاق جميع العلماء المجتهدين من أمة النبي ﷺ في عصر بعد وفاته على حكم مسألة شرعية، ويعد المصدر الثالث للتشريع.",
+                grammar: "مصدر رباعي من (أَجْمَعَ)، همزته همزة قطع مكسورة.",
+                simple: "لما كل علماء العصر المتخصصين يتفقوا على رأي واحد في مسألة، فده بيبقى حكم قوي جداً مينفعش حد يخالفه.",
+                example: "إجماع الصحابة على أن للجدّة السدس في الميراث، وعلى وجوب قتال مانعي الزكاة."
+            },
+            {
+                term: "المُتَشَابِهُ",
+                plain: "المتشابه",
+                category: "القرآن الكريم",
+                short: "الآيات التي تحتمل أكثر من معنى أو يُستأثر بعلم حقيقتها.",
+                meaning: "الآيات القرآنية التي لا يتضح معناها بسهولة لأول وهلة، وتحتاج لردها إلى الآيات الواضحة (المُحْكَمَة) لفهم المراد منها.",
+                grammar: "اسم فاعل من الفعل الخماسي (تَشَابَهَ)، بضم الميم وكسر الباء.",
+                simple: "الآيات اللي فيها عمق أو احتمالات في المعنى، وبنفهمها صح لما نقراها جنب الآيات الصريحة الواضحة.",
+                example: "الحروف المقطعة في أوائل السور مثل (الم، يس، حم)."
+            },
+            {
+                term: "المُحْكَمُ",
+                plain: "المحكم",
+                category: "القرآن الكريم",
+                short: "الآيات الواضحة الدلالة التي لا تحتمل إلا معنىً واحداً.",
+                meaning: "الآيات القرآنية الصريحة في معناها وأحكامها، والتي تُعد الأساس والمرجع في فهم غيرها.",
+                grammar: "اسم مفعول من الفعل الرباعي (أَحْكَمَ)، بضم الميم وفتح الكاف.",
+                simple: "الآيات اللي معناها واضح زي الشمس ومباشر ومفيش فيه أي لف أو غموض.",
+                example: "قوله تعالى: (قُلْ هُوَ اللَّهُ أَحَدٌ) وآيات الأمر بالصلاة وبر الوالدين."
+            },
+            {
+                term: "التَّأْوِيلُ",
+                plain: "التأويل",
+                category: "أصول الدين",
+                short: "صرف اللفظ عن معناه الظاهر إلى معنىً آخر أرجح بدليل.",
+                meaning: "لغةً: المآل والعاقبة. اصطلاحاً: تفسير النص بطريقة أعمق تتجاوز المعنى الحرفي الظاهر عند وجود قرينة أو دليل عقلي أو شرعي.",
+                grammar: "مصدر رباعي من (أَوَّلَ) بتشديد الواو المفتوحة، على وزن (التَّفْعِيل).",
+                simple: "لما كلمة يكون ليها معنى حرفي ومعنى مجازي أرقى وأليق، فبناخد بالمعنى العميق اللي يتناسب مع السياق.",
+                example: "فهم (وَجْهِ اللَّهِ) أو (يَدِ اللَّهِ) بما يليق بجلاله سبحانه من غير تشبيه بالبشر."
+            },
+            {
+                term: "التَّنْزِيهُ",
+                plain: "التنزيه",
+                category: "أصول الدين",
+                short: "تبرئة الله تعالى وتقديسه عن كل نقص أو مشابهة للمخلوقين.",
+                meaning: "اعتقاد أن الله سبحانه وتعالى متعالٍ عن كل عيب، ولا يشبه شيئاً من مخلوقاته في ذاته ولا صفاته.",
+                grammar: "مصدر رباعي من (نَزَّهَ) بتشديد الزاي.",
+                simple: "إنك تكون متأكد إن ربنا أعظم من أي خيال بشري، ومفيش أي صفة نقص أو شبه بينه وبيننا.",
+                example: "قوله تعالى: (لَيْسَ كَمِثْلِهِ شَيْءٌ وَهُوَ السَّمِيعُ البَصِيرُ)."
+            },
+            {
+                term: "التَّرْجِيحُ",
+                plain: "الترجيح",
+                category: "الفقه والشريعة",
+                short: "تقوية أحد الدليلين المتعارضين ظاهرياً للعمل به دون الآخر.",
+                meaning: "عملية عقلية وفقهية يقوم بها العالم لما يلاقي دليلين شكلهم مختلف، فيختار الأقوى منهما بناءً على قواعد علمية.",
+                grammar: "مصدر رباعي من (رَجَّحَ) بتشديد الجيم.",
+                simple: "زي الميزان: عندك رأيين ودليلين، فبتحطهم على الميزان العلمي وتشوف أني كفة أثقل وأقوى وتمشي وراها.",
+                example: "ترجيح حديث رواه البخاري ومسلم على حديث آخر أقل في درجة الصحة عند الاختلاف."
+            },
+            {
+                term: "الِانْقِطَاعُ",
+                plain: "الانقطاع",
+                category: "الحديث الشريف",
+                short: "سقوط راوٍ أو أكثر من سلسلة الإسناد، وهو سبب لضعف الحديث.",
+                meaning: "أن يغيب اسم راوٍ في سند الحديث، فلا يلتقي التلميذ بشيخه، مما يفتح باب الشك في دقة نقل الخبر.",
+                grammar: "مصدر خماسي من (انْقَطَعَ)، همزته همزة وصل.",
+                simple: "زي سلسلة حديد فيها حلقة مفقودة.. لو حلقة وقعت، السلسلة بتتفك ومبتبقاش متماسكة.",
+                example: "أن يروي شخص عن صحابي لم يُدرك عصره ولم يقابله أبداً."
+            },
+            {
+                term: "المَصْلَحَةُ وَالمَفْسَدَةُ",
+                plain: "المصلحة والمفسدة",
+                category: "الفقه والشريعة",
+                short: "جلب النفع الحقيقي ودفع الضرر عن الدين والنفس والعقل والمال.",
+                meaning: "الميزان الكلي للشريعة الإسلامية: كل ما يحقق نفعاً حقيقياً فهو مصلحة، وكل ما يوقع ضرراً فهو مفسدة.",
+                grammar: "كلمتان معطوفتان؛ (المَصْلَحَةُ) بفتح الميم وسكون الصاد، و(المَفْسَدَةُ) بفتح الميم وسكون الفاء.",
+                simple: "قاعدة 'درء المفاسد مقدم على جلب المصالح'؛ يعني إنك تمنع الضرر أولى من إنك تكسب مكسب صغير.",
+                example: "إغلاق مصنع بيطلع دخان سام رغم إنه بيكسب فلوس، لأن حماية صحة الناس (درء المفسدة) أهم."
+            },
+            {
+                term: "التَّدَبُّرُ",
+                plain: "التدبر",
+                category: "القرآن الكريم",
+                short: "التأمل العميق في معاني الآيات ومقاصدها للعمل بها.",
+                meaning: "النظر في عواقب الأمور ومقاصد الآيات القرآنية وليس مجرد قراءة الحروف بسرعة.",
+                grammar: "مصدر خماسي من (تَدَبَّرَ)، بضم الباء المشددة.",
+                simple: "إنك تقرأ الآية كأنها رسالة مبعوتالك إنت شخصياً، فتقف عندها وتسأل نفسك: ربنا عايز يعلمني إيه هنا؟",
+                example: "الوقوف عند قوله تعالى: (أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ أَمْ عَلَىٰ قُلُوبٍ أَقْفَالُهَا)."
+            }
+        ];
+
+        // ============================
+        // 2. بيانات شخصيات اليوم
+        // ============================
+        const scholarsData = [
+            {
+                name: "الإِمَامُ الشَّافِعِيُّ",
+                role: "إمام وفقيه ومؤسس علم أصول الفقه",
+                era: "150 هـ - 204 هـ (وُلد بغزة وتُوفي بمصر)",
+                bio: "أحد الأئمة الأربعة الكبار، جمع بين فقه أهل الحديث في الحجاز وفقه أهل الرأي في العراق، وكتب كتاب (الرسالة) الذي أسس فيه علم أصول الفقه لأول مرة في التاريخ.",
+                contribution: "وضع قواعد منهجية دقيقة لفهم القرآن والحديث بحيث لا يُفهم النص عشوائياً، وكان أديباً وشاعراً بليغاً يُحتج بشعره في اللغة العربية.",
+                quote: "رَأْيِي صَوَابٌ يَحْتَمِلُ الخَطَأَ، وَرَأْيُ غَيْرِي خَطَأٌ يَحْتَمِلُ الصَّوَابَ."
+            },
+            {
+                name: "الإِمَامُ البُخَارِيُّ",
+                role: "أمير المؤمنين في الحديث",
+                era: "194 هـ - 256 هـ",
+                bio: "محمد بن إسماعيل البخاري، نشأ يتيماً وأوتي ذاكرة مذهلة، ارتحل لسنوات طويلة في طلب الحديث بين مكة والمدينة وبغداد ومصر والشام ليجمع أصح أحاديث النبي ﷺ.",
+                contribution: "صنّف كتابه (الجامع الصحيح) بعد أن انتقى أحاديثه من مئات الآلاف من الروايات، بشرط شديد الدقة هو ثبوت اللقاء والسماع المباشر بين كل راوٍ وشيخه.",
+                quote: "مَا أَدْخَلْتُ فِي كِتَابِي الصَّحِيحِ حَدِيثاً إِلَّا بَعْدَ أَنِ اسْتَخَرْتُ اللَّهَ تَعَالَى وَتَيَقَّنْتُ صِحَّتَهُ."
+            },
+            {
+                name: "ابْنُ خَلْدُونَ",
+                role: "مؤرخ وفيلسوف ومؤسس علم الاجتماع",
+                era: "732 هـ - 808 هـ",
+                bio: "عبد الرحمن بن خلدون، عالم ومفكر تونسي الأصل عاش سنوات مهمة في مصر وتولى القضاء فيها، وهو أول من نظر للتاريخ كعلم له قوانين تحكم نهوض الدول وسقوطها.",
+                contribution: "ألّف كتابه الشهير (المقدمة) الذي سبق فيه عصره بقرون في تحليل الاقتصاد والسياسة والاجتماع والعمران البشري.",
+                quote: "الإِنْسَانُ مَدَنِيٌّ بِالطَّبْعِ، لَا بُدَّ لَهُ مِنَ الِاجْتِمَاعِ الَّذِي هُوَ المَدَنِيَّةُ."
+            },
+            {
+                name: "الشَّيْخُ مُحَمَّدٌ عَبْدُهُ",
+                role: "مفكر ومُصلح ومفتي الديار المصرية الأسبق",
+                era: "1266 هـ - 1323 هـ (1849 - 1905 م)",
+                bio: "أحد أبرز رواد التجديد والإصلاح الفكري في العالم الإسلامي، سعى لتبسيط فهم الدين وربطه بالعقل والعلم الحديث وتطوير التعليم في الأزهر الشريف.",
+                contribution: "ترك أثراً عميقاً في التفسير العقلي والاجتماعي للقرآن الكريم، ودافع عن فكرة أن الإسلام يدعو لإعمال العقل والتفكير الحر.",
+                quote: "الإِسْلَامُ صَرَفَ القُلُوبَ عَنِ التَّقْلِيدِ، وَأَطْلَقَ لَهَا عِنَانَ النَّظَرِ وَالتَّفَكُّرِ."
+            },
+            {
+                name: "عَبْدُ اللَّهِ بْنُ عَبَّاسٍ",
+                role: "صحابي جليل وتُرجمان القرآن",
+                era: "3 ق.هـ - 68 هـ",
+                bio: "ابن عم النبي ﷺ، دعا له النبي صغيراً بقوله: (اللهم فقّهه في الدين وعلّمه التأويل)، فصار مرجع الصحابة الأول في فهم معاني القرآن وأسباب النزول.",
+                contribution: "أسس مدرسة التفسير بالمأثور واللغة في مكة، وكان يستعين بالشعر العربي القديم لفهم الكلمات القرآنية الدقيقة.",
+                quote: "اللَّهُمَّ فَقِّهْهُ فِي الدِّينِ، وَعَلِّمْهُ التَّأْوِيلَ."
+            }
+        ];
+
+        // ============================
+        // 3. إدارة الحالة والتبويبات
+        // ============================
+        let currentFilter = "الكل";
+        let totalScore = parseInt(localStorage.getItem('muyassir_score') || '0', 10);
+        let scholarIndex = 0;
+
+        // متغيرات الكويز
+        let quizQuestions = [];
+        let currentQIndex = 0;
+        let quizRoundScore = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('header-score').textContent = totalScore;
+            renderGlossary();
+            renderScholar();
+            startQuiz();
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+
+            // تحديث أزرار سطح المكتب
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-emeraldDeep-800');
+            });
+            const activeDesk = document.getElementById(`nav-${tabId}`);
+            if (activeDesk) {
+                activeDesk.classList.add('tab-active');
+                activeDesk.classList.remove('text-emeraldDeep-800');
+            }
+
+            // تحديث أزرار الموبايل
+            document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-emeraldDeep-800');
+            });
+            const activeMob = document.getElementById(`mob-${tabId}`);
+            if (activeMob) {
+                activeMob.classList.add('tab-active');
+                activeMob.classList.remove('text-emeraldDeep-800');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================
+        // 4. المحلل الذكي (Gemini API)
+        // ============================
+        function fillExample(text, cat) {
+            document.getElementById('user-input').value = text;
+            document.getElementById('category-select').value = cat;
+        }
+
+        function clearAnalyzer() {
+            document.getElementById('user-input').value = '';
+            document.getElementById('result-container').classList.add('hidden');
+        }
+
+        async function analyzeText() {
+            const text = document.getElementById('user-input').value.trim();
+            const category = document.getElementById('category-select').value;
+
+            if (!text) {
+                showToast('من فضلك اكتب كلمة أو آية أو عبارة الأول 😊');
+                return;
+            }
+
+            const btn = document.getElementById('analyze-btn');
+            const loading = document.getElementById('loading-state');
+            const resultBox = document.getElementById('result-container');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+            loading.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+
+            const prompt = `
+أنت معلم لغة عربية وعلوم شرعية خبير جداً واسمك "مُيَسِّر".
+المطلوب: تبسيط النص/المصطلح التالي للمستخدم بأسلوب سهل جداً ومريح وقريب من القلب (باللهجة المصرية البيضاء الراقية أو الفصحى البسيطة السلسة في الشرح).
+النص: "${text}"
+التصنيف المختار: "${category}"
+
+أعد الرد بصيغة JSON مطابقة للـ schema تماماً وتحتوي على:
+- tashkeel: النص أو المصطلح مضبوطاً بالتشكيل الكامل الصحيح نحوياً.
+- category: التصنيف الأنسب للنص (القرآن الكريم، الحديث الشريف، الفقه والشريعة، أصول الدين، أو اللغة العربية).
+- meaning: المعنى الدقيق لغةً واصطلاحاً باختصار ووضوح.
+- grammar: الضبط النحوي والإعراب المبسط مع توضيح سبب التشكيل على الحروف الأساسية.
+- simpleExplanation: الشرح بأسلوب سهل جداً ومبسط (الزبدة بالبلدي).
+- example: مثال عملي من حياتنا اليومية يقرب الفكرة فوراً.
+`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            tashkeel: { type: "STRING" },
+                            category: { type: "STRING" },
+                            meaning: { type: "STRING" },
+                            grammar: { type: "STRING" },
+                            simpleExplanation: { type: "STRING" },
+                            example: { type: "STRING" }
+                        },
+                        required: ["tashkeel", "category", "meaning", "grammar", "simpleExplanation", "example"]
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('API Error');
+
+                const result = await response.json();
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                const data = JSON.parse(rawJson);
+
+                displayAnalysisResult(data);
+            } catch (err) {
+                // في حالة عدم توفر اتصال API، نبحث أولاً في القاعدة المحلية
+                const localMatch = glossaryData.find(item =>
+                    text.includes(item.plain) || item.plain.includes(text)
+                );
+                if (localMatch) {
+                    displayAnalysisResult({
+                        tashkeel: localMatch.term,
+                        category: localMatch.category,
+                        meaning: localMatch.meaning,
+                        grammar: localMatch.grammar,
+                        simpleExplanation: localMatch.simple,
+                        example: localMatch.example
+                    });
+                    showToast('تم عرض الشرح من معجم مُيَسِّر المدمج ✨');
+                } else {
+                    showToast('تعذر الاتصال حالياً، جرب البحث في المعجم المدمج أو حاول مجدداً.');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+                loading.classList.add('hidden');
+            }
+        }
+
+        function displayAnalysisResult(data) {
+            document.getElementById('res-category').textContent = data.category;
+            document.getElementById('res-tashkeel').textContent = data.tashkeel;
+            document.getElementById('res-meaning').textContent = data.meaning;
+            document.getElementById('res-grammar').textContent = data.grammar;
+            document.getElementById('res-simple').textContent = data.simpleExplanation;
+            document.getElementById('res-example').textContent = data.example;
+
+            const box = document.getElementById('result-container');
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function copyResult() {
+            const text = `
+${document.getElementById('res-tashkeel').textContent}
+التصنيف: ${document.getElementById('res-category').textContent}
+
+المعنى الدقيق:
+${document.getElementById('res-meaning').textContent}
+
+الضبط النحوي:
+${document.getElementById('res-grammar').textContent}
+
+الشرح المبسط:
+${document.getElementById('res-simple').textContent}
+
+مثال:
+${document.getElementById('res-example').textContent}
+— تطبيق مُيَسِّر
+            `.trim();
+
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast('تم نسخ الشرح بنجاح! تقدر تشاركه الآن 📋');
+        }
+
+        // ============================
+        // 5. المعجم والبطاقات الجاهزة
+        // ============================
+        function setGlossaryFilter(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                if (chip.textContent.startsWith(cat)) {
+                    chip.classList.remove('bg-white', 'text-emeraldDeep-900', 'border', 'border-cream-200');
+                    chip.classList.add('bg-emeraldDeep-700', 'text-white');
+                } else {
+                    chip.classList.add('bg-white', 'text-emeraldDeep-900', 'border', 'border-cream-200');
+                    chip.classList.remove('bg-emeraldDeep-700', 'text-white');
+                }
+            });
+            renderGlossary();
+        }
+
+        function renderGlossary() {
+            const search = document.getElementById('glossary-search').value.trim().toLowerCase();
+            const grid = document.getElementById('glossary-grid');
+
+            const filtered = glossaryData.filter(item => {
+                const matchCat = currentFilter === 'الكل' || item.category === currentFilter;
+                const matchSearch = !search ||
+                    item.plain.includes(search) ||
+                    item.short.includes(search) ||
+                    item.simple.includes(search);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">لا توجد مصطلحات مطابقة لبحثك.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((item, idx) => `
+                <button onclick="openModal('${item.plain}')" class="text-right bg-white hover:bg-emeraldDeep-50/40 border border-cream-200 hover:border-emeraldDeep-600/40 rounded-3xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                    <div>
+                        <span class="inline-block text-[11px] font-bold bg-cream-100 text-emeraldDeep-800 px-2.5 py-0.5 rounded-full mb-2">${item.category}</span>
+                        <h3 class="font-tashkeel text-2xl font-bold text-emeraldDeep-900 group-hover:text-emeraldDeep-700 transition-colors">${item.term}</h3>
+                        <p class="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">${item.short}</p>
+                    </div>
+                    <div class="mt-4 flex items-center text-xs font-bold text-goldSoft-600 gap-1">
+                        <span>اعرف النحو والشرح المبسط</span>
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                </button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function openModal(plainName) {
+            const item = glossaryData.find(g => g.plain === plainName);
+            if (!item) return;
+
+            document.getElementById('modal-category').textContent = item.category;
+            document.getElementById('modal-term').textContent = item.term;
+            document.getElementById('modal-meaning').textContent = item.meaning;
+            document.getElementById('modal-grammar').textContent = item.grammar;
+            document.getElementById('modal-simple').textContent = item.simple;
+            document.getElementById('modal-example').textContent = item.example;
+
+            const modal = document.getElementById('term-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('term-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // إغلاق المودال عند الضغط على الخلفية
+        document.getElementById('term-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'term-modal') closeModal();
+        });
+
+        // ============================
+        // 6. كويز "كلمة في السريع"
+        // ============================
+        function startQuiz() {
+            const shuffled = [...glossaryData].sort(() => 0.5 - Math.random());
+            quizQuestions = shuffled.slice(0, 5);
+            currentQIndex = 0;
+            quizRoundScore = 0;
+
+            document.getElementById('quiz-summary').classList.add('hidden');
+            document.querySelector('#section-quiz > .bg-white').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = quizQuestions[currentQIndex];
+            document.getElementById('quiz-q-num').textContent = currentQIndex + 1;
+            document.getElementById('quiz-q-total').textContent = quizQuestions.length;
+            document.getElementById('quiz-cat-badge').textContent = q.category;
+            document.getElementById('quiz-term').textContent = q.term;
+
+            const distractors = glossaryData
+                .filter(item => item.plain !== q.plain)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 2);
+
+            const options = [q, ...distractors].sort(() => 0.5 - Math.random());
+
+            const container = document.getElementById('quiz-options');
+            container.innerHTML = options.map(opt => `
+                <button onclick="selectAnswer('${opt.plain}', '${q.plain}', this)" class="quiz-opt w-full text-right bg-cream-50 hover:bg-cream-100 border border-cream-200 rounded-2xl p-4 text-sm text-gray-800 font-medium transition-all">
+                    ${opt.short}
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedPlain, correctPlain, btnEl) {
+            document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+            const feedback = document.getElementById('quiz-feedback');
+            const q = quizQuestions[currentQIndex];
+
+            if (selectedPlain === correctPlain) {
+                btnEl.classList.remove('bg-cream-50', 'border-cream-200');
+                btnEl.classList.add('bg-emeraldDeep-50', 'border-emeraldDeep-600', 'text-emeraldDeep-900', 'font-bold');
+                feedback.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-emeraldDeep-50 border border-emeraldDeep-600/30 text-emeraldDeep-900';
+                feedback.innerHTML = `<strong>إجابة ممتازة! ✅</strong> ${q.simple}`;
+                quizRoundScore++;
+                totalScore += 10;
+                localStorage.setItem('muyassir_score', totalScore);
+                document.getElementById('header-score').textContent = totalScore;
+            } else {
+                btnEl.classList.remove('bg-cream-50', 'border-cream-200');
+                btnEl.classList.add('bg-red-50', 'border-red-400', 'text-red-800');
+                feedback.className = 'rounded-2xl p-4 text-sm leading-relaxed bg-goldSoft-100 border border-goldSoft-300 text-emeraldDeep-900';
+                feedback.innerHTML = `<strong>ولا يهمك!</strong> المعنى الصحيح هو: <em>${q.short}</em>`;
+            }
+
+            feedback.classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if (currentQIndex < quizQuestions.length) {
+                renderQuestion();
+            } else {
+                document.querySelector('#section-quiz > .bg-white').classList.add('hidden');
+                document.getElementById('quiz-summary').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = quizRoundScore;
+            }
+        }
+
+        // ============================
+        // 7. شخصية اليوم
+        // ============================
+        function renderScholar() {
+            const s = scholarsData[scholarIndex];
+            document.getElementById('scholar-role').textContent = s.role;
+            document.getElementById('scholar-name').textContent = s.name;
+            document.getElementById('scholar-era').textContent = s.era;
+            document.getElementById('scholar-bio').textContent = s.bio;
+            document.getElementById('scholar-contribution').textContent = s.contribution;
+            document.getElementById('scholar-quote').textContent = s.quote;
+        }
+
+        function nextScholar() {
+            scholarIndex = (scholarIndex + 1) % scholarsData.length;
+            renderScholar();
+        }
+    </script>
+</body>
+</html>
